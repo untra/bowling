@@ -2,28 +2,31 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bowling Alley — Samuel Volin, 2015</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
-  <header>
+  <div id="canvas-wrap">
+    <canvas id="canvas" tabindex="0"
+            oncontextmenu="event.preventDefault()"
+            width="1200" height="720"></canvas>
+    <div id="loading">Loading…</div>
+  </div>
+
+  <header id="hud-title">
     <h1>Bowling Alley</h1>
-    <p class="subtitle">CSCI-4229 final project · Fall 2015 · ported to WebAssembly · <a href="https://github.com/untra/bowling"> github.com/untra/bowling </a></p>
+    <p class="subtitle">
+      <span class="subtitle-meta">CSCI-4229 · 2015 · WebAssembly · </span><a href="https://github.com/untra/bowling" target="_blank" rel="noopener">GitHub</a>
+    </p>
   </header>
 
-  <main>
-    <div id="canvas-wrap">
-      <canvas id="canvas" tabindex="0"
-              oncontextmenu="event.preventDefault()"
-              width="1200" height="720"></canvas>
-      <div id="loading">Loading…</div>
-    </div>
-
-    <section id="controls">
+  <div id="hud-controls">
+    <button id="controls-toggle" type="button" aria-expanded="false" aria-controls="controls">Controls</button>
+    <section id="controls" hidden>
       <h2>Controls</h2>
-      <p class="hint">Click the canvas first, then use the keyboard.</p>
+      <p class="hint">Click the scene, then use keyboard or drag.</p>
       <ul>
         <li><kbd>1</kbd>–<kbd>8</kbd> launch a ball on that lane</li>
         <li><kbd>P</kbd> toggle orbit / first-person projection</li>
@@ -34,10 +37,10 @@
         <li><kbd>L</kbd> toggle lighting · <kbd>X</kbd> toggle axes</li>
         <li><kbd>+</kbd> / <kbd>-</kbd> field of view</li>
         <li><kbd>R</kbd> roll demo · <kbd>0</kbd> reset view</li>
-        <li>Left-click drag — rotate</li>
+        <li>Drag — rotate view</li>
       </ul>
     </section>
-  </main>
+  </div>
 
   <script type="text/javascript">
     // Belt-and-suspenders: if anything bypasses Module.webglContextAttributes,
@@ -52,6 +55,45 @@
         }
         return orig.call(this, type, attrs);
       };
+    })();
+  </script>
+  <script type="text/javascript">
+    // Collapsible floating controls HUD; keeps focus on #canvas for GLUT input.
+    (function () {
+      var toggle = document.getElementById('controls-toggle');
+      var panel = document.getElementById('controls');
+      var canvas = document.getElementById('canvas');
+
+      function setOpen(open) {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (!open) {
+          toggle.blur();
+          canvas.focus();
+        }
+      }
+
+      toggle.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var next = panel.hidden;
+        setOpen(next);
+        if (next) {
+          toggle.blur();
+          canvas.focus();
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!panel.hidden && !panel.contains(e.target) && e.target !== toggle) {
+          setOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !panel.hidden) {
+          setOpen(false);
+        }
+      });
     })();
   </script>
   <script type="text/javascript">
